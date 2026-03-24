@@ -27,8 +27,7 @@ class AgentService {
       },
     });
 
-    this.agent = new ReActAgent({
-      llm,
+    const agentConfig = {
       goal: 'Help users with complex tasks while managing context efficiently',
       tools: [compactTool, searchTool, calculatorTool],
       systemPrompt: `You are a helpful AI assistant demonstrating autonomous context compression.
@@ -47,7 +46,9 @@ Be proactive about using compact_conversation when:
 
 Always explain when and why you're compressing the context.`,
       maxSteps: 10,
-    });
+    };
+
+    this.agent = new ReActAgent(agentConfig, llm);
   }
 
   async run(input: string) {
