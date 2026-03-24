@@ -1,16 +1,7 @@
-import { SummaryMemory, type CompressResult, type BaseLLM } from '@orka-js/memory-store';
+import { SummaryMemory, type CompressResult } from '@orka-js/memory-store';
 import { OpenAIAdapter } from '@orka-js/openai';
 import { config } from '../config/env.js';
 import type { CompressionEvent } from '../types/index.js';
-
-function createBaseLLM(adapter: OpenAIAdapter): BaseLLM {
-  return {
-    async generate(prompt: string): Promise<string> {
-      const result = await adapter.generate(prompt);
-      return result.content;
-    },
-  };
-}
 
 class MemoryService {
   private memory: SummaryMemory;
@@ -19,13 +10,12 @@ class MemoryService {
   private totalTokensSaved = 0;
 
   constructor() {
-    const adapter = new OpenAIAdapter({
+    const llm = new OpenAIAdapter({
       apiKey: config.openaiApiKey,
       model: config.openaiModel,
     });
 
-    const llm = createBaseLLM(adapter);
-
+    // OpenAIAdapter works directly with SummaryMemory - no wrapper needed!
     this.memory = new SummaryMemory({
       llm,
       maxMessages: 100,
